@@ -420,7 +420,7 @@ function render(){
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b)go(b.dataset.t)});
 
 load();
-Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('ex.json').then(function(r){return r.json()}),fetch('fin.json').then(function(r){return r.json()}),fetch('test.json').then(function(r){return r.json()})]).then(function(a){D=a[0];D.e=a[1];D.f=a[2];D.t=a[3];D.all=D.p.concat(D.e,D.f,D.t);D.f.concat(D.t).forEach(function(e){e.type='ex';BY[e.id]=e;e.q.forEach(function(q){if(q.flag){q.w=(q.w||'')+' (Lưu ý: '+q.flag+')'}})});D.p.forEach(function(p){BY[p.id]=p});D.e.forEach(function(e){e.id='e'+e.id;e.type='ex';BY[e.id]=e});render()}).catch(function(){
+Promise.all([fetch('data.json?v=31').then(function(r){return r.json()}),fetch('ex.json?v=31').then(function(r){return r.json()}),fetch('fin.json?v=31').then(function(r){return r.json()}),fetch('test.json?v=31').then(function(r){return r.json()})]).then(function(a){D=a[0];D.e=a[1];D.f=a[2];D.t=a[3];D.all=D.p.concat(D.e,D.f,D.t);D.f.concat(D.t).forEach(function(e){e.type='ex';BY[e.id]=e;e.q.forEach(function(q){if(q.flag){q.w=(q.w||'')+' (Lưu ý: '+q.flag+')'}})});D.p.forEach(function(p){BY[p.id]=p});D.e.forEach(function(e){e.id='e'+e.id;e.type='ex';BY[e.id]=e});render()}).catch(function(){
   $('#main').innerHTML='<div class="empty">Không tải được dữ liệu bài tập. Hãy tải lại trang.</div>';
 });
 renderTop();
