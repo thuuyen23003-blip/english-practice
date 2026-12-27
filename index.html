@@ -1,5 +1,9 @@
+<!doctype html>
+<html lang="vi">
+<head>
 <meta charset="utf-8">
 <title>English Practice</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Ứng dụng luyện tập tiếng Anh lớp 6 đến lớp 9 học kì 1: bài điền từ, bài đọc hiểu đúng sai và trắc nghiệm, điền câu vào chỗ trống, kèm quiz từ vựng. Chấm điểm ngay, làm lại nhiều lần, ôn lại câu sai, tích điểm XP. Giống một app flashcard và quiz ôn thi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,8 +112,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 @media(prefers-reduced-motion:no-preference){.pop-in{animation:pi .25s ease-out}@keyframes pi{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}}
 .dbox{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:#fff;margin-top:6px}.dbox p{margin:4px 0}.dbox .dhw{font-size:1.05em}.dbox .dln{margin:3px 0}.dul{margin:6px 0 6px 0;padding-left:22px}.dul li{margin:3px 0}
 .qimg{display:block;max-width:230px;width:100%;margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.partblk{margin:14px 0 2px}.ptitle h3{margin:0 0 4px;font-size:1.05rem}.ptitle p{margin:0 0 8px;color:var(--mut,#556);font-weight:600}.ptext{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}.ptext p{margin:6px 0}
+.passage.simg{text-align:center}.passage.simg .qimg{max-width:300px;margin:0 auto}.simgs{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}.simgs figure{margin:0}.simgs .qimg{max-width:300px;margin:0 0 4px}.simgs figcaption{font-weight:800;color:var(--mute);font-size:.85rem}.exam .xhead{margin-bottom:14px;position:static!important;max-height:none!important}.xp{margin:0 0 22px}.xp.one .passage{background:none;border:0;padding:0;position:static;max-height:none}.xp .ptext,.xp .dbox{margin:0}.passage .ptext{background:none;border:0;padding:0}.xp .passage .dbox{background:none;border:0;padding:0}.exam .xp>.passage .ptitle h3{font-size:1.1rem}.partblk{margin:14px 0 2px}.ptitle h3{margin:0 0 4px;font-size:1.05rem}.ptitle p{margin:0 0 8px;color:var(--mut,#556);font-weight:600}.ptext{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}.ptext p{margin:6px 0}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <div class="top">
@@ -259,11 +265,26 @@ function openP(id,wrongMode){
 function renderP(){
   var c=UI.cur,p=c.p;
   var h='<div class="bar"><button class="btn alt" id="back">← Danh sách</button><button class="btn alt" id="redo">Làm lại</button><div class="prog"><i id="pg"></i></div><div id="pcount" style="font-weight:800"></div></div>';
-  h+='<div class="pv'+(p.cat&&!p.text?' one':'')+'"><section class="passage" id="passage">'+passageHTML(p)+(p.note&&!p.cat?'<div class="why">'+esc(p.note)+'</div>':'')+'</section><section class="qs" id="qs">';
-  var lastPi=-1;
+  var ex=!!p.parts||p.q.some(function(x){return x.img});
+  if(ex)h+='<div class="exam"><section class="passage xhead" id="passage">'+passageHTML(p)+'</section>';
+  else  h+='<div class="pv'+(p.cat&&!p.text?' one':'')+'"><section class="passage" id="passage">'+passageHTML(p)+(p.note&&!p.cat?'<div class="why">'+esc(p.note)+'</div>':'')+'</section><section class="qs" id="qs">';
+  var lastPi=-1,skipImg={},rowOpen=false,plain=false;
   c.idx.forEach(function(qi,n){
     var q=p.q[qi];
-    if(p.parts&&q.pi!==lastPi){lastPi=q.pi;h+='<div class="partblk">'+partHTML(p.parts[q.pi])+'</div>'}
+    if(p.parts&&q.pi!==lastPi){
+      if(rowOpen){h+='</section></div>';rowOpen=false}
+      lastPi=q.pi;var pt=p.parts[q.pi];
+      if(c.idx.some(function(k){return p.q[k].pi===q.pi&&p.q[k].img}))h+='<div class="partblk">'+partHTML(pt)+'</div>';
+      else{h+='<div class="pv xp'+(pt.text?'':' one')+'"><section class="passage">'+partHTML(pt)+'</section><section class="qs">';rowOpen=true}
+    }
+    if(ex&&q.img){
+      if(rowOpen)h+='</section></div>';
+      skipImg[qi]=1;rowOpen=true;plain=false;
+      h+='<div class="pv xp"><section class="passage simg"><img class="qimg" src="'+q.img+'" alt="Hình biển báo"></section><section class="qs">';
+    }else if(ex&&!p.parts&&!plain){
+      if(rowOpen)h+='</section></div>';
+      h+='<div class="pv xp one"><section class="qs">';rowOpen=true;plain=true;
+    }
     if(q.t){
       h+='<div class="q" id="q'+qi+'"><div class="qh"><span class="no">'+(q.n||qi+1)+'</span>'+esc(q.s)+'</div><div class="tin">'+(q.pre?'<span class="pre">→ '+esc(q.pre)+'</span>':'')+'<input type="text" id="i'+qi+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu trả lời '+(qi+1)+'"><button class="btn" data-chk="'+qi+'">Kiểm tra</button></div><div class="why" id="w'+qi+'" hidden></div></div>';
       return;
@@ -272,10 +293,11 @@ function renderP(){
     var opts=q.tf?['True','False']:q.o;
     var cls=q.tf?'two':(q.s?'':'cl');
     if(p.type==='gap')cls='';
-    h+='<div class="q" id="q'+qi+'"><div class="qh">'+head+'</div>'+(q.img?'<img class="qimg" src="'+q.img+'" alt="Hình biển báo">':'')+'<div class="opts '+cls+'">'+opts.map(function(o,k){
+    h+='<div class="q" id="q'+qi+'"><div class="qh">'+head+'</div>'+(q.img&&!skipImg[qi]?'<img class="qimg" src="'+q.img+'" alt="Hình biển báo">':'')+'<div class="opts '+cls+'">'+opts.map(function(o,k){
       return '<button class="opt" data-q="'+qi+'" data-o="'+k+'">'+(q.tf?'':'<span class="L">'+'ABCD'[k]+'</span>')+'<span>'+esc(o)+'</span></button>'}).join('')+'</div><div class="why" id="w'+qi+'" hidden></div></div>';
   });
-  h+='<div id="result"></div></section></div>';
+  if(ex)h+=(rowOpen?'</section></div>':'')+'<div id="result"></div></div>';
+  else h+='<div id="result"></div></section></div>';
   $('#main').innerHTML=h;
   $('#back').onclick=function(){go(UI.tab)};
   $('#redo').onclick=function(){openP(p.id,c.wrongMode)};
@@ -404,3 +426,6 @@ Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('ex.jso
 renderTop();
 })();
 </script>
+
+</body>
+</html>
